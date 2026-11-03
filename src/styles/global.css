@@ -70,19 +70,96 @@
   }
 }
 
-/* Subtle fade-in on scroll. Content stays visible without JS (.js is set by the head script)
-   and the effect is skipped entirely for reduced-motion users. */
-@media (prefers-reduced-motion: no-preference) {
-  .js .reveal {
-    opacity: 0;
-    transform: translateY(12px);
-    transition:
-      opacity 400ms ease-out,
-      transform 400ms ease-out;
-  }
+/* Motion tokens (MASTER.md, Motion & 3D). GSAP uses the same values in src/scripts/motion.ts. */
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 200ms;
+}
 
-  .js .reveal.is-visible {
-    opacity: 1;
-    transform: none;
+/* Hero text waits for GSAP so it doesn't flash before the intro. Only with JS and motion allowed;
+   the fallback animation shows it anyway if the script never runs. */
+@media (prefers-reduced-motion: no-preference) {
+  .js:not(.motion-ready) [data-hero-title],
+  .js:not(.motion-ready) [data-hero-item] {
+    visibility: hidden;
+    animation: hero-fallback 0s 2.5s forwards;
   }
+}
+
+@keyframes hero-fallback {
+  to {
+    visibility: visible;
+  }
+}
+
+/* 3D scene canvas fades in once the first frame is drawn. */
+.hero-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1.2s var(--ease-out);
+}
+
+.hero-canvas.is-ready canvas {
+  opacity: 1;
+}
+
+/* Perspective grid floor under the hero. */
+.hero-floor {
+  position: absolute;
+  inset: auto -50% 0;
+  height: 60%;
+  z-index: -20;
+  background-image:
+    linear-gradient(to right, var(--border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+  background-size: 56px 56px;
+  transform: perspective(520px) rotateX(62deg);
+  transform-origin: 50% 100%;
+  mask-image: linear-gradient(to top, black 0%, transparent 85%);
+  pointer-events: none;
+}
+
+/* Soft glow behind the scene, in the accent colour. */
+.hero-glow {
+  position: absolute;
+  z-index: -30;
+  inset: 10% -10% auto 35%;
+  height: 70%;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--accent) 18%, transparent), transparent);
+  pointer-events: none;
+}
+
+/* Tilt cards: a highlight follows the pointer (position set in motion.ts). */
+[data-tilt] {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+[data-tilt]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in oklab, var(--accent) 12%, transparent),
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity var(--dur-fast) ease-out;
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-tilt]:hover::after {
+    opacity: 1;
+  }
+}
+
+/* Dotted backdrop for screenshot placeholders. */
+.dot-grid {
+  background-image: radial-gradient(var(--border) 1px, transparent 1px);
+  background-size: 14px 14px;
 }

@@ -35,20 +35,47 @@ const link =
   description={`${profile.name}, ${profile.role}. ${profile.valueStatement}`}
 >
   <!-- Hero -->
-  <section id="top" aria-labelledby="hero-title" class="py-16 sm:py-24">
-    <div class="flex flex-col-reverse gap-10 md:flex-row md:items-center md:justify-between">
-      <div class="max-w-2xl">
-        <p class="text-sm font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+  <section
+    id="top"
+    aria-labelledby="hero-title"
+    class="relative isolate -mx-4 flex min-h-[calc(100svh-4rem)] items-center overflow-clip px-4 py-20 sm:-mx-6 sm:px-6"
+  >
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="hero-floor" aria-hidden="true"></div>
+    <!-- 3D scene (src/scripts/hero-scene.ts) is mounted here after first paint. -->
+    <div
+      data-hero-scene
+      class="hero-canvas pointer-events-none absolute inset-0 -z-10 opacity-45 md:left-[34%] md:opacity-70 lg:left-[46%] lg:opacity-100"
+    >
+    </div>
+
+    <div class="relative w-full">
+      <div class="max-w-xl">
+        <p
+          data-hero-item
+          class="inline-flex items-center gap-2 rounded-full border border-border bg-card/70 px-3 py-1 text-sm text-muted-foreground backdrop-blur"
+        >
+          <span class="size-2 rounded-full bg-accent" aria-hidden="true"></span>
+          Open to AI &amp; data roles
+        </p>
+        <p
+          data-hero-item
+          class="mt-8 text-sm font-semibold tracking-[0.12em] text-muted-foreground uppercase"
+        >
           {profile.role}
         </p>
-        <h1 id="hero-title" class="mt-3 text-4xl font-bold tracking-tight text-balance sm:text-6xl">
+        <h1
+          id="hero-title"
+          data-hero-title
+          class="mt-3 text-5xl font-bold tracking-tight text-balance sm:text-7xl"
+        >
           {profile.name}
         </h1>
-        <p class="mt-5 text-lg text-pretty text-muted-foreground sm:text-xl">
+        <p data-hero-item class="mt-6 text-lg text-pretty text-muted-foreground sm:text-xl">
           {profile.valueStatement}
         </p>
 
-        <ul class="mt-8 flex flex-wrap gap-3" aria-label="Links">
+        <ul data-hero-item class="mt-10 flex flex-wrap gap-3" aria-label="Links">
           <li>
             {
               hasResume ? (
@@ -93,36 +120,43 @@ const link =
           </li>
         </ul>
       </div>
+    </div>
+  </section>
 
+  <Section id="about" title="About">
+    <div class="flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
+      <div class="max-w-2xl space-y-4 text-pretty">
+        {about.map((line) => <p>{line}</p>)}
+      </div>
       {
         hasPhoto ? (
-          <img
-            src="/photo.jpg"
-            alt={`Portrait of ${profile.name}`}
-            width="176"
-            height="176"
-            class="size-36 shrink-0 rounded-full border border-border object-cover sm:size-44"
-          />
+          <div data-tilt class="relative shrink-0 self-start rounded-2xl">
+            <img
+              src="/photo.jpg"
+              alt={`Portrait of ${profile.name}`}
+              width="176"
+              height="176"
+              loading="lazy"
+              class="size-36 rounded-2xl border border-border object-cover sm:size-44"
+            />
+          </div>
         ) : (
-          <div class="flex size-36 shrink-0 items-center justify-center rounded-full border border-dashed border-muted-foreground/50 p-4 text-center text-sm text-muted-foreground sm:size-44">
+          <div class="flex size-36 shrink-0 items-center justify-center rounded-2xl border border-dashed border-muted-foreground/50 p-4 text-center text-sm text-muted-foreground sm:size-44">
             [TODO: add public/photo.jpg]
           </div>
         )
       }
     </div>
-  </section>
-
-  <Section id="about" title="About">
-    <div class="max-w-2xl space-y-4 text-pretty">
-      {about.map((line) => <p>{line}</p>)}
-    </div>
   </Section>
 
   <Section id="projects" title="Featured projects">
-    <ol class="grid gap-6 sm:grid-cols-2">
+    <ol data-stagger class="grid gap-6 sm:grid-cols-2">
       {
         projects.map((project, i) => (
-          <li class="flex flex-col overflow-hidden rounded-lg border border-border bg-card">
+          <li
+            data-tilt
+            class="relative flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-[border-color,box-shadow] duration-200 hover:border-accent/40 hover:shadow-xl hover:shadow-accent/5"
+          >
             {project.screenshot ? (
               <img
                 src={project.screenshot}
@@ -133,7 +167,7 @@ const link =
                 class="aspect-[16/10] w-full border-b border-border object-cover"
               />
             ) : (
-              <div class="flex aspect-[16/10] items-center justify-center border-b border-border bg-muted/60 p-4 text-center text-sm text-muted-foreground">
+              <div class="dot-grid flex aspect-[16/10] items-center justify-center border-b border-border bg-muted/40 p-4 text-center text-sm text-muted-foreground">
                 [TODO: screenshot of {project.title}]
               </div>
             )}
@@ -172,7 +206,7 @@ const link =
   </Section>
 
   <Section id="experience" title="Experience">
-    <ol class="space-y-10">
+    <ol data-stagger class="space-y-10">
       {
         experience.map((job) => (
           <li>
@@ -251,7 +285,7 @@ const link =
   </Section>
 
   <Section id="skills" title="Skills">
-    <div class="grid gap-x-10 gap-y-6 sm:grid-cols-2">
+    <div data-stagger class="grid gap-x-10 gap-y-8 sm:grid-cols-2">
       {
         skillGroups.map((group) => (
           <div>
@@ -259,7 +293,7 @@ const link =
             {group.items.length ? (
               <ul class="mt-3 flex flex-wrap gap-2">
                 {group.items.map((item) => (
-                  <li class="rounded bg-muted px-2 py-1 text-sm">{item}</li>
+                  <li class="rounded-md border border-border bg-card px-2.5 py-1 text-sm transition-colors duration-200 hover:border-accent/50">{item}</li>
                 ))}
               </ul>
             ) : (
@@ -294,7 +328,7 @@ const link =
   </Section>
 
   <Section id="education" title="Education">
-    <ol class="space-y-6">
+    <ol data-stagger class="space-y-6">
       {
         education.map((item) => (
           <li class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
@@ -314,8 +348,9 @@ const link =
     aria-labelledby="contact-title"
     class="reveal scroll-mt-20 border-t border-border py-14 sm:py-16"
   >
-    <h2 id="contact-title" class="text-2xl font-bold tracking-tight sm:text-3xl">
-      Get in touch
+    <div>
+    <h2 id="contact-title" class="text-3xl font-bold tracking-tight text-balance sm:text-5xl">
+      Let's work together<span class="text-accent">.</span>
     </h2>
     <p class="mt-3 max-w-xl text-muted-foreground">Open to AI and data analyst roles.</p>
     <ul class="mt-6 flex flex-wrap gap-3" aria-label="Contact">
@@ -350,6 +385,7 @@ const link =
         }
       </li>
     </ul>
-    <p class="mt-12 text-sm text-muted-foreground">© 2026 {profile.name}</p>
+    <p class="mt-16 text-sm text-muted-foreground">© 2026 {profile.name}</p>
+    </div>
   </footer>
 </Base>
