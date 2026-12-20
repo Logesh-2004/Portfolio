@@ -1,0 +1,39 @@
+---
+import Wordmark from './Wordmark.astro';
+import Icon from './Icon.astro';
+import {profile} from '../data/site';
+const sections=[['top','Home'],['projects','Projects'],['about','About'],['experience','Experience'],['contact','Contact']];
+---
+<section class="opening scene" aria-labelledby="name">
+  <h1 id="name" class="sr">{profile.name} — {profile.role}</h1>
+  <header class="mast">
+    <a class="sign" href="#top" aria-label="Logesh V home">Logesh</a>
+    <div class="role">AI Engineer<br/>Data Science<br/>Automation</div>
+    <nav aria-label="Main navigation">
+      {sections.map(([id,name])=> id==='about'?<button data-open="bio">{name}</button>:<a href={'#'+id}>{name}</a>)}
+    </nav>
+    <a href={profile.links.resume} class="meta" download>Résumé <Icon name="download"/><i></i></a>
+    <svg class="mast-line" viewBox="0 0 1600 40" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 3H17L52 38H1548L1583 3H1600" vector-effect="non-scaling-stroke"/>
+    </svg>
+  </header>
+  <div class="title-move"><Wordmark id="front"/></div>
+  <p class="welcome"><span>Welcome to my world</span></p>
+  <div class="brackets" aria-hidden="true">{['left','right'].map(edge=><div class={edge}>{Array.from({length:8},()=><i/>)}</div>)}</div>
+  <div class="performer">
+    <div class="floor-light"></div>
+    <img class="standing" src="/film/stand.webp" fetchpriority="high" width="576" height="1280" alt="" />
+    <canvas aria-hidden="true" width="576" height="1280"></canvas>
+  </div>
+  <video muted playsinline preload="none" hidden aria-hidden="true" tabindex="-1">
+    <source src="/film/walk.mp4" type="video/mp4"/>
+    <source src="/film/walk.webm" type="video/webm"/>
+  </video>
+  <button class="stamp byline" data-open="bio">Logesh V</button>
+  <a class="stamp title" href="#skills">AI Engineer</a>
+  <div class="opening-foot">
+    <button class="micro replay" type="button" hidden><Icon name="replay"/> Replay intro</button>
+    <a href="#skills" class="micro scroll">Scroll to explore <Icon name="down"/></a>
+    <span class="dotbox" aria-hidden="true"></span>
+  </div>
+</section>

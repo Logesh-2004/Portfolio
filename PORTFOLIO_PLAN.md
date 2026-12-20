@@ -34,9 +34,8 @@ The site is one scrolling home page plus one case-study page per project. A recr
     - Forge: 3D modelling and printing in Fusion 360.
 5. **Research & publications:** the IconDeepCom 2026 paper (SRM Institute of Science and Technology, 15–16 June 2026), with the certificate image and a PDF link.
 6. **Skills:** grouped as Data & analysis, Python & automation, AI & LLMs, and Tools. List only what you can defend in an interview, with no percentage bars.
-7. **Hackathons:** INFINIX'26, contributed to a friend's team project, AgentGuard. Include the demo video.
-8. **Education:** B.Tech AI & Data Science, Kumaraguru College of Technology (2026) and Diploma in Mechatronics, Nachimuthu Polytechnic College (2023).
-9. **Contact footer:** email, LinkedIn, GitHub.
+7. **Education:** B.Tech AI & Data Science, Kumaraguru College of Technology (2026) and Diploma in Mechatronics, Nachimuthu Polytechnic College (2023).
+8. **Contact footer:** email, LinkedIn, GitHub.
 
 **Case-study page template:** every project page uses the same headings, so they're quick to write and to read.
 
@@ -50,15 +49,16 @@ The site is one scrolling home page plus one case-study page per project. A recr
 
 ## Projects
 
-Four featured projects, plus AgentGuard under Hackathons. Two exist locally and need cleanup. Two are new and are the most important gaps for the analyst roles.
+Six featured projects representing AI evaluation, data pipelines, secure systems architecture, adaptive GenAI, robotics automation, and accessible software engineering.
 
 | Order | Project | Proves (roles) | State | Demo |
 | --- | --- | --- | --- | --- |
-| 1 | Data analysis + dashboard (new) | Data Analyst, AI Business Analyst, BI | To build | Live dashboard link |
-| 2 | LLM evaluation case study (new) | AI Research Analyst, AI Product Analyst, LLM Evaluation | To build | Report page + charts |
-| 3 | AI chat automation runner | AI Automation Engineer, Python Automation | Local, needs cleanup | 60–90 s video |
-| 4 | Secure EHR sharing with encrypted QR codes | Research depth, security, full-stack build | Local, needs cleanup | Live demo with dummy data |
-| Hackathons | AgentGuard (friend's team, INFINIX'26) | Extra credibility | In friend's Git repo | Recorded video |
+| 1 | Agentic Commerce AI Shopping Benchmark | AI Product Analyst, AI Research Analyst, LLM Evaluation | Completed | Benchmark methodology & IRR |
+| 2 | Student Academic Performance Analytics Pipeline | Data Analyst, AI Business Analyst, BI | Completed | Data pipeline & insights |
+| 3 | Secure EHR Sharing System (NUCLEUS Protocol) | Research depth, Security Engineer, Full-Stack | Published (IconDeepCom 2026) | Research paper PDF & architecture |
+| 4 | Adaptive RAG Command Center & Observability | Generative AI Engineer, AI Observability | Completed | Tracing & evaluation dashboard |
+| 5 | ROS2 Autonomous Tow-Truck Robot with LiDAR | Robotics Engineer, Automation | Completed | Control system & Fusion 360 models |
+| 6 | ENVISIO – Accessible Web Portal | Frontend / Full-Stack Engineer, Accessibility (WCAG) | Completed (Hackathon) | Web MVP |
 
 ### Ready-for-portfolio checklist (every existing project)
 
@@ -104,12 +104,6 @@ This is the public version of the IRR work you already did, and it directly targ
 - Link the paper and certificate from the case study.
 - Host a live demo if the stack allows it.
 
-**AgentGuard.**
-
-- Record the defense-off vs defense-on demo.
-- Describe it as a contribution to a friend's team.
-- Link the repo only with your friend's OK.
-
 ## Look, tech stack and hosting
 
 Go for a clean, minimal, content-first site built with Astro + Tailwind and hosted free on Vercel. Everything below costs ₹0.
@@ -147,12 +141,11 @@ You already have 7 of the 17 assets. The two code projects need cleanup, and the
 | Publication certificate | Have | Shown as an image in the Research section |
 | LinkedIn profile | Have | https://www.linkedin.com/in/logeshv-ai |
 | GitHub account | Have | Connect when cleaning up the projects |
-| AgentGuard code | Have | Friend's repo; record the demo video from it |
 | AI chat automation runner code | Needs work | Local only; follow the ready-for-portfolio checklist |
 | EHR project code | Needs work | Local only; follow the ready-for-portfolio checklist |
 | Personal contact email | To do | Use a personal address on the site, not the former work address |
 | Link to the published benchmark | To do | For the Experience section |
-| Demo videos (runner, AgentGuard) | To do | 60–90 s each, YouTube unlisted |
+| Demo videos (runner) | To do | 60–90 s each, YouTube unlisted |
 | Architecture diagram per project | To do | One simple flow diagram each, reused in README and case study |
 | Data analysis + dashboard project | To do | New; highest priority for analyst roles |
 | LLM evaluation case study | To do | New; targets research and product analyst roles |

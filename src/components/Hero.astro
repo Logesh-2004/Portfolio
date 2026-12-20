@@ -1,0 +1,41 @@
+---
+import Icon from './Icon.astro';
+import Silhouette from './Silhouette.astro';
+import Spotlight from './Spotlight.astro';
+import { profile, hero } from '../data/site';
+const [first, accent, last] = hero.headline;
+---
+<section id="top" class="hero" aria-labelledby="hero-title">
+  <Silhouette />
+  <div class="wrap hero-inner">
+    <div class="hero-copy">
+      <p class="eyebrow role"><span class="slashes" aria-hidden="true"></span>{profile.role}</p>
+      <h1 id="hero-title">
+        <span>{first}</span> <span class="red">{accent}</span> <span>{last}<b class="red">.</b></span>
+      </h1>
+      <p class="intro">{hero.intro}</p>
+      <div class="actions">
+        <a href="#projects" class="btn primary">Explore my work <Icon name="right" /></a>
+        <a href={profile.links.resume} class="btn" download>Résumé <Icon name="download" /></a>
+      </div>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <Spotlight />
+      <div class="ground">
+        <div class="stand-shadow"></div>
+      </div>
+      <div class="actor-origin">
+        <img class="stand" src={hero.photo} alt="" fetchpriority="high" width="682" height="1024"/>
+      </div>
+    </div>
+    <div class="hero-bar">
+      <div class="socials">
+        {profile.links.github && <a href={profile.links.github} aria-label="GitHub"><Icon name="github" /></a>}
+        <a href={profile.links.linkedin} aria-label="LinkedIn"><Icon name="linkedin" /></a>
+        {profile.links.email && <a href={'mailto:'+profile.links.email} aria-label="Email Logesh"><Icon name="mail" /></a>}
+      </div>
+      <a class="scroll-link mono" href="#about"><Icon name="down" /> <span>Scroll to explore</span></a>
+      <button class="replay mono" type="button" hidden aria-label="Replay intro"><Icon name="replay" /> <span>Replay intro</span></button>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,86 @@
+---
+interface Props { slug: string }
+const {slug} = Astro.props;
+const count = (n: number) => Array.from({length:n}, (_,i)=>i);
+const red = 'var(--red)';
+const dot = (i:number, n:number, r:number) => [Math.cos(i*Math.PI*2/n)*r,Math.sin(i*Math.PI*2/n)*r];
+---
+<svg viewBox="-170 -85 340 170" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true">
+  {slug==='ai-shopping-benchmark' && <>
+    {[21,38,55,71].map(r=><polygon points={count(5).map(i=>dot(i-1.25,5,r).join(',')).join(' ')} stroke="#94989f" stroke-width=".8" />)}
+    {count(5).map(i=><line x2={dot(i-1.25,5,71)[0]} y2={dot(i-1.25,5,71)[1]} stroke="#9d9da2" />)}
+    <path d="M0-56 64-21 22 31-39 53-42-14Z" stroke={red} fill={red} fill-opacity=".16" stroke-width="2.5"/>
+    {[[0,-56],[64,-21],[22,31],[-39,53],[-42,-14]].map(([x,y])=><circle cx={x} cy={y} r="4" fill={red} stroke="white"/>)}
+    <path d="M-69-40h-30l-10 10h-20M62 32h40l12-12h18" />
+  </>}
+  {slug==='academic-performance-analytics' && <>
+    {count(7).map(i=><path d={'M-124 '+(i*16-48)+'h248'} stroke="#bbbcc1" stroke-dasharray="1 4"/>)}
+    {[36,56,48,76,67,94,108].map((h,i)=><g transform={'translate('+(i*29-96)+' 56)'}>
+      <path d={'M0 0v-'+h+'l10 -5 10 5v'+h+'l-10 5z'} fill={i>4?red:'white'} stroke={i>4?red:'currentColor'}/>
+      <path d={'M0 -'+h+'l10 5 10-5M10 5v-'+h} stroke={i>4?'white':'currentColor'}/>
+    </g>)}
+  </>}
+  {slug==='secure-ehr-qr' && <>
+    <path d="M-43-57h-19v19M43-57h19v19M-43 57h-19V38M43 57h19V38" stroke={red} stroke-width="3"/>
+    {count(17).map(x=>count(17).map(y=> {
+      const dx=Math.min(x,16-x), dy=Math.min(y,16-y);
+      const corner=dx<6&&dy<6&&(x<6||y<6);
+      const fill=corner ? [0,1,2,4].includes(Math.max(dx,dy)) && (Math.max(dx,dy)===4||Math.min(dx,dy)===0||dx===2&&dy===2) : (x*x+3*y+x*y+1)%7<3;
+      return fill && <rect x={x*5-42.5} y={y*5-42.5} width="5" height="5" fill="currentColor" stroke="none"/>
+    }))}
+    <path d="M-111 0h222" stroke={red} stroke-width="2" />
+    <circle cx="21" cy="19" r="24" fill={red} stroke="white" stroke-width="3"/>
+    <path d="M9 19h24M21 7v24" stroke="white" stroke-width="7"/>
+  </>}
+  {slug==='adaptive-rag-command-center' && <>
+    {count(3).map(layer => <g transform={'translate(0 '+(30-layer*30)+')'}>
+      <path d="M-78 0 0-36 78 0 0 36Z" fill={layer===1?red:'white'} stroke={layer===1?red:'currentColor'}/>
+      <path d="M-53 0 0-24 53 0 0 24Z" stroke-dasharray="3 3" stroke={layer===1?'white':red}/>
+    </g>)}
+    <path d="M-120 29h44l23-12M120-23H78L47-8M0-30v90" stroke-dasharray="3 3" />
+    {[-120,120,0].map((x,i)=><circle cx={x} cy={[29,-23,-30][i]} r="5" fill={red} stroke="white"/>)}
+  </>}
+  {slug==='ros2-tow-truck-robot' && <>
+    {count(5).map(i=><circle r={13+i*13} stroke={i===3?red:'#a9acb3'} stroke-dasharray={i===4?'3 4':'none'} />)}
+    <path d="M-90 0h180M0-79v158" stroke="#989ba3" stroke-dasharray="3 4" />
+    <path d="M0 0 60-25A65 65 0 0 0 26-60Z" stroke={red} fill={red} fill-opacity=".2"/>
+    <g transform="rotate(-27)"><rect x="-14" y="-19" width="28" height="38" rx="4" fill="white" stroke-width="2"/><rect x="-10" y="-12" width="20" height="12" rx="2" fill={red} stroke="none"/><circle cy="9" r="5"/></g>
+    {count(20).map(i=><circle cx={dot(i,20,35+i*37%42)[0]} cy={dot(i,20,35+i*37%42)[1]} r="2.5" fill={red} stroke="white"/>)}
+  </>}
+  {slug==='envisio-accessible-portal' && <>
+    <path d="M-104 0Q0-105 104 0Q0 105-104 0Z" fill="white" stroke-width="2"/>
+    {count(32).map(i=><path transform={'rotate('+(i*11.25)+')'} d="M0 30v12" stroke={red}/>)}
+    <circle r="27" fill={red} stroke="none"/><circle cx="9" cy="-10" r="6" fill="white" stroke="none"/>
+    <path d="M-90-40h-20v20M90-40h20v20M-90 40h-20V20M90 40h20V20" stroke={red} />
+  </>}
+  {slug==='olist' && <>
+    <g stroke="#a5abb2" stroke-dasharray="2 4">
+      <path d="M-143 46H145M-139-46H128M-92-71V65M97-71V65"/>
+    </g>
+    <path d="M-119 25H-67Q-38 25-38 0T-9-25H110" stroke={red} stroke-width="2" stroke-dasharray="5 4"/>
+    <circle cx="-119" cy="25" r="6" fill={red} stroke="white"/>
+    <g transform="translate(-71 -12)">
+      <path d="M-35-15 0-33 35-15V21L0 39-35 21Z" fill="white"/>
+      <path d="M0 3 35-15V21L0 39Z" fill="#e3e6e9"/>
+      <path d="M-35-15 0 3 35-15M0 3V39"/>
+      <path d="M-22-22 13-4V9L21 5V-8L-14-26Z" fill={red} stroke={red}/>
+    </g>
+    <path d="M79 7C70-6 55-19 55-34a24 24 0 1 1 48 0C103-19 88-6 79 7Z" fill={red} stroke={red}/>
+    <circle cx="79" cy="-34" r="8" fill="white" stroke="none"/>
+    {[10,18,30,24,46,39].map((h,i)=><path d={`M${12+i*16} 46v-${h}`} stroke-width="9" stroke={i===4?red:'currentColor'} />)}
+  </>}
+  {slug==='seva' && <>
+    <g stroke="#a5abb2" stroke-dasharray="2 4">
+      <path d="M-140 46H140M-140-46H140M-97-71V65M97-71V65"/>
+    </g>
+    <g transform="translate(-28 3) skewY(-12)">
+      {[0,1,2].map(i=><g transform={`translate(${i*20-57} ${i*9-12})`}>
+        <path fill="white" d="M-18-47H44L61-30V38H-18Z"/>
+        <path d="M44-47V-30H61M-6-14H43M-6-3H34M-6 8H45M-6 19H24" />
+      </g>)}
+    </g>
+    <path fill={red} stroke={red} d="M15-40H97V10H60L40 29V10H15Z"/>
+    <path stroke="white" stroke-width="3" d="M29-21H80M29-9H64"/>
+    <path d="M56 42H93L109 26" /><circle cx="110" cy="25" r="4" fill={red} stroke="none"/>
+  </>}
+</svg>

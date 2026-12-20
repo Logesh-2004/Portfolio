@@ -1,0 +1,28 @@
+---
+import {siPython,siPandas,siReact,siLangchain,siTensorflow,siOllama,siOpencv,siFastapi,siFirebase,siGithub,siGit,siJavascript} from 'simple-icons';
+import Icon from './Icon.astro';
+import SceneFilm from './SceneFilm.astro';
+const logos = [siPython,siTensorflow,siPandas,siOpencv,siFastapi,siGit,siLangchain,siReact,siGithub,siJavascript,siFirebase,siOllama];
+// x/y in percent. The nearest cubes catch a little more of the red key.
+const positions=[
+  [22,20,12,-18,14],[39,14,8,21,-7],[11,45,10,26,-6],[30,40,8,22,10],
+  [21,68,9,-17,14],[38,66,7,-15,-5],[62,21,10,-14,7],[82,20,12,-22,13],
+  [71,45,8,17,-12],[89,53,8,-21,10],[63,69,7,20,12],[79,73,10,16,-7]
+];
+---
+<section class="scene universe" aria-label="My toolkit">
+  <SceneFilm shot="universe"/>
+  <div class="sparks" aria-hidden="true"></div>
+  <h2 class="margin-title">My AI<br/>Universe</h2>
+  <div class="orbit">
+    {logos.map(({title,path,hex},i)=>{
+      const [x,y,size,angle,tilt]=positions[i];
+      return <button class="tile" aria-label={title+' — view toolkit'} data-open="stack"
+        style={`--x:${x}%;--y:${y}%;--size:${size};--ang:${angle}deg;--rot:${tilt}deg;--delay:-${i*.73}s;--tint:#${['Pandas','GitHub','Ollama','LangChain','OpenCV'].includes(title)?'eeeeee':hex}`}>
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={path}/></svg>{title}</span>
+      </button>
+    })}
+  </div>
+  <p class="margin-note">Models<br/>Data<br/>Automation</p>
+  <button class="link corner" data-open="stack">All skills <Icon name="plus"/></button>
+</section>

@@ -1,0 +1,54 @@
+---
+import {projects,projectDialogId,upcoming} from '../data/site';
+import Icon from './Icon.astro';
+import SceneFilm from './SceneFilm.astro';
+const covers=[
+  {title:'AI Shopping Benchmark',field:'LLM evaluation',row:0,angle:[4,-16]},
+  {title:'Academic Analytics',field:'Data analytics',row:0,angle:[-4,16]},
+  {title:'NUCLEUS',field:'Secure health records',row:1,angle:[2,-21]},
+  {title:'Adaptive RAG',field:'AI observability',row:1,angle:[-2,21]},
+  {title:'Autonomous Tow Truck',field:'ROS2 + LiDAR',row:2,angle:[-3,-10]},
+  {title:'ENVISIO',field:'Web accessibility',row:2,angle:[3,10]},
+];
+---
+<div class="passage" id="projects">
+<section class="scene gallery" aria-labelledby="gallery-title">
+  <SceneFilm shot="gallery"/>
+  <h2 class="margin-title" id="gallery-title">Projects</h2>
+  <div class="deck">
+    {projects.map((item,i)=>
+      <button class="screen" data-open={projectDialogId(item)} aria-label={item.title}
+        style={`--sx:${100*(i%2)}%;--sy:${covers[i].row*100/3}%;--order:${i};--rz:${covers[i].angle[0]}deg;--ry:${covers[i].angle[1]}deg`}>
+        <span class="glass">
+          <span class="cover"></span>
+          <span class="number">0{i+1}</span>
+          <span class="card-type">{covers[i].field}</span>
+          <strong>{covers[i].title}</strong>
+          <Icon name="arrow"/>
+        </span>
+      </button>)}
+  </div>
+  <a class="link corner back" href="#experience"><Icon name="up"/> Work experience</a>
+  <a class="link corner" href="#upcoming">Upcoming <Icon name="down"/></a>
+</section>
+</div>
+<div id="upcoming">
+<section class="scene upcoming" aria-labelledby="upcoming-title">
+  <SceneFilm shot="upcoming"/>
+  <h2 id="upcoming-title">Upcoming projects</h2>
+  <div class="next-pair">
+    {upcoming.map((item,i)=>
+      <article style={`--sx:${100*i}%;--sy:100%`}>
+        <div class="next-image">
+          <span class="cover"></span>
+          <h3>{item.title}</h3>
+        </div>
+        <div class="next-body">
+          <h4>{item.focus}</h4>
+          <p>{item.summary}</p>
+          <span class="micro">{item.tools}</span>
+        </div>
+      </article>)}
+  </div>
+</section>
+</div>

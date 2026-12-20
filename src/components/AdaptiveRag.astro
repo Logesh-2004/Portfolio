@@ -1,0 +1,50 @@
+---
+import { projects } from '../data/site';
+import ProjectCase from './ProjectCase.astro';
+import Icon from './Icon.astro';
+
+interface Props { index: number }
+const { index } = Astro.props;
+const project = projects[index];
+const shots = [
+  { id: 'launch', label: 'Launch screen', alt: 'The 3D dashboard with a spacecraft beside the question box and a five-stage flight path.' },
+  { id: 'flight', label: 'Query in flight', alt: 'A spacecraft flies through the retrieval pipeline as the status panel tracks the query.' },
+  { id: 'answer', label: 'Grounded answer', alt: 'The answer to “What is adaptive RAG?” shown after the flight with a Grounded label.' },
+  { id: 'evidence', label: 'Source evidence', alt: 'Retrieved passages, relevance scores and timing details for the sample question.' },
+  { id: 'classic', label: 'Classic dashboard', alt: 'The classic dashboard compares four candidate passages with two selected passages and breaks down their ranking scores.' },
+];
+const demo = 'https://adaptive-rag-command-center.vercel.app/';
+const repo = 'https://github.com/Logesh-2004/adaptive-rag-command-center';
+const stages = ['Retrieve','Rank','Compress','Generate','Ground'];
+---
+<ProjectCase index={index} prefix="rag" folder="adaptive-rag" shots={shots} links={[
+  {label:'Try 3D demo', href:demo},
+  {label:'2D dashboard', href:demo+'classic'},
+  {label:'GitHub', href:repo, github:true},
+]}>
+  <article>
+    <h3>Why I built it</h3>
+    <p>{project.summary}</p>
+    <h3>From question to answer</h3>
+    <p>I use BM25 to search the document collection, then expand the query with terms from the strongest matches. The pipeline combines the results, ranks passages by phrase matches and text quality, and sends a shorter selection to the model through Groq.</p>
+    <ol aria-label="Five stages of a query">
+      {stages.map((stage,i) => <li>{i>0 && <Icon name="right" />}{stage}</li>)}
+    </ol>
+    <h3>When to search again</h3>
+    <p>A second search takes time and can produce a worse answer. I made the pipeline search more widely when retrieval confidence is low or the answer risks making unsupported claims. It keeps the revised answer only if its faithfulness score matches or beats the original.</p>
+    <p>Word overlap can miss factual errors, so I show the source passages alongside the scores for review.</p>
+    <h3>Inside the sample run</h3>
+    <p>{project.result}</p>
+  </article>
+  <aside>
+    <h3>My role</h3>
+    <p>I built and deployed the entire project myself, from the Python retrieval engine and FastAPI service to both Next.js dashboards. I connected the 3D flight to live API events so the ship loops back when the system retries a search.</p>
+    <h3>Tech stack</h3>
+    <ul>{project.tags.map(tag=><li>{tag}</li>)}</ul>
+    <h3>Search performance</h3>
+    <p>Building the BM25 index once and reusing it cut document lookup time from <b>40–200 ms</b> to <b>2–7 ms</b> in development. These timings exclude answer generation.</p>
+    <h3>Try a query</h3>
+    <p>Choose “What is adaptive RAG?” in the 3D demo. Once the answer lands, open <b>Evidence</b> and select <b>Run trace</b> to inspect the sources.</p>
+    <p class="hint">The server can take about a minute to wake up on the first visit.</p>
+  </aside>
+</ProjectCase>

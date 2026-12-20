@@ -1,0 +1,465 @@
+--- /tmp/orig/Portfolio/src/styles/global.css	2026-11-19 17:03:00.000000000 +0000
++++ src/styles/global.css	2026-11-21 05:58:50.564031871 +0000
+@@ -414,8 +414,19 @@
+ }
+ 
+ .hero-photo {
+-  -webkit-mask-image: linear-gradient(to top, transparent 0%, black 10%);
+-  mask-image: linear-gradient(to top, transparent 0%, black 10%);
++  /* hero.png keeps its studio backdrop with soft, partly transparent edges. Feather all four
++     sides so no rectangle shows against the stage; the top fade is short so the hair isn't cut. */
++  -webkit-mask-image:
++    linear-gradient(to top, transparent 0%, black 9%),
++    linear-gradient(to bottom, transparent 0%, black 3%),
++    linear-gradient(to right, transparent 0%, black 16%, black 84%, transparent 100%);
++  -webkit-mask-composite: source-in;
++  mask-image:
++    linear-gradient(to top, transparent 0%, black 9%),
++    linear-gradient(to bottom, transparent 0%, black 3%),
++    linear-gradient(to right, transparent 0%, black 16%, black 84%, transparent 100%);
++  mask-composite: intersect;
++  transform-origin: 50% 100%;
+   filter: drop-shadow(0 -4px 30px rgb(224 176 74 / 0.12)) drop-shadow(0 20px 50px rgb(0 0 0 / 0.5));
+ }
+ 
+@@ -606,3 +617,42 @@
+ .journey-tracer {
+   box-shadow: 0 0 14px rgb(224 176 74 / 0.9), 0 0 24px rgb(224 176 74 / 0.5);
+ }
++
++/* ---------- Scroll progress + current nav link ---------- */
++
++.scroll-progress {
++  position: fixed;
++  inset: 0 0 auto;
++  z-index: 60;
++  height: 2px;
++  pointer-events: none;
++  transform: scaleX(0);
++  transform-origin: 0 50%;
++  background: linear-gradient(90deg, var(--gold-3), var(--gold-1));
++  box-shadow: 0 0 12px rgb(224 176 74 / 0.7);
++}
++
++.nav-link {
++  position: relative;
++}
++.nav-link::after {
++  content: "";
++  position: absolute;
++  inset: auto 0.75rem 0.55rem;
++  height: 1px;
++  background: var(--gold-2);
++  transform: scaleX(0);
++  transform-origin: 0 50%;
++  transition: transform 400ms var(--ease-out);
++}
++.nav-link.is-current {
++  color: var(--gold-1);
++}
++.nav-link.is-current::after {
++  transform: scaleX(1);
++}
++
++/* Magnetic buttons are moved by GSAP; keep the browser from smoothing it a second time. */
++[data-magnetic] {
++  will-change: transform;
++}
+--- /tmp/orig/Portfolio/src/layouts/Base.astro	2026-11-03 15:09:49.000000000 +0000
++++ src/layouts/Base.astro	2026-11-21 05:58:50.564439428 +0000
+@@ -32,6 +32,7 @@
+   </head>
+   <body class="min-h-dvh">
+     <div class="atmosphere" aria-hidden="true"></div>
++    <div class="scroll-progress" aria-hidden="true"></div>
+ 
+     <a
+       href="#main"
+@@ -56,7 +57,8 @@
+                 <li>
+                   <a
+                     href={item.href}
+-                    class="tracked inline-flex min-h-11 items-center px-3 text-[0.72rem] text-foreground/75 transition-colors duration-200 hover:text-gold-1"
++                    data-nav-link
++                    class="nav-link tracked inline-flex min-h-11 items-center px-3 text-[0.72rem] text-foreground/75 transition-colors duration-200 hover:text-gold-1"
+                   >
+                     {item.label}
+                   </a>
+--- /tmp/orig/Portfolio/src/pages/index.astro	2026-11-19 17:06:26.000000000 +0000
++++ src/pages/index.astro	2026-11-21 05:58:50.564836970 +0000
+@@ -112,8 +112,8 @@
+     </ol>
+   </Section>
+ 
+-  <Section id="experience" title="Journey" index="04">
+-    <div class="journey-container relative grid gap-8 md:grid-cols-[140px_1fr] md:gap-12">
++  <Section id="experience" title="Journey" index="03">
++    <div data-own-reveal class="journey-container relative grid gap-8 md:grid-cols-[140px_1fr] md:gap-12">
+       <!-- Sticky Sidebar: follows the scroll and updates with the active milestone's year -->
+       <aside class="journey-sidebar hidden md:block">
+         <div class="sticky top-28 flex flex-col gap-4 rounded-xl border border-border/60 bg-card/40 p-4 backdrop-blur-md">
+@@ -164,7 +164,7 @@
+                 data-year={item.year}
+                 data-role={item.role}
+                 class:list={[
+-                  'journey-milestone relative group transition-all duration-300',
++                  'journey-milestone relative group',
+                   i === 0 && 'is-focal',
+                 ]}
+               >
+@@ -182,7 +182,7 @@
+                 <!-- Milestone Content Card -->
+                 <article
+                   data-tilt
+-                  class="glass relative overflow-hidden rounded-2xl border border-border p-6 transition-all duration-300 hover:border-gold-2/40 hover:shadow-xl hover:shadow-gold-2/5 sm:p-7"
++                  class="glass relative overflow-hidden rounded-2xl border border-border p-6 transition-[border-color,box-shadow] duration-300 hover:border-gold-2/40 hover:shadow-xl hover:shadow-gold-2/5 sm:p-7"
+                 >
+                   <!-- Card Header -->
+                   <div class="flex flex-wrap items-center justify-between gap-3 border-b border-border/50 pb-4">
+@@ -240,7 +240,7 @@
+     </div>
+   </Section>
+ 
+-  <Section id="research" title="Research & publications">
++  <Section id="research" title="Research & publications" index="04">
+     <div class="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+       <div class="max-w-xl">
+         <h3 class="font-semibold tracking-tight">
+@@ -282,7 +282,7 @@
+     </div>
+   </Section>
+ 
+-  <Section id="skills" title="Tech matrix" index="03">
++  <Section id="skills" title="Tech matrix" index="05">
+     <div data-stagger class="grid gap-x-10 gap-y-8 sm:grid-cols-2">
+       {
+         skillGroups.map((group) => (
+@@ -319,7 +319,7 @@
+       <li>
+         {
+           profile.links.email ? (
+-            <a href={`mailto:${profile.links.email}`} class={btnPrimary}>
++            <a href={`mailto:${profile.links.email}`} data-magnetic class={btnPrimary}>
+               <Icon name="mail" />
+               {profile.links.email}
+             </a>
+@@ -329,7 +329,7 @@
+         }
+       </li>
+       <li>
+-        <a href={profile.links.linkedin} class={btnSecondary}>
++        <a href={profile.links.linkedin} data-magnetic class={btnSecondary}>
+           <Icon name="linkedin" />
+           LinkedIn
+         </a>
+@@ -337,7 +337,7 @@
+       <li>
+         {
+           profile.links.github ? (
+-            <a href={profile.links.github} class={btnSecondary}>
++            <a href={profile.links.github} data-magnetic class={btnSecondary}>
+               <Icon name="github" />
+               GitHub
+             </a>
+--- /tmp/orig/Portfolio/src/data/site.ts	2026-11-19 17:06:25.000000000 +0000
++++ src/data/site.ts	2026-11-21 05:58:50.565008090 +0000
+@@ -19,8 +19,8 @@
+ export const nav = [
+   { href: '#about', label: 'About' },
+   { href: '#projects', label: 'Projects' },
+-  { href: '#skills', label: 'Skills' },
+   { href: '#experience', label: 'Experience' },
++  { href: '#skills', label: 'Skills' },
+   { href: '#contact', label: 'Contact' },
+ ];
+ 
+--- /tmp/orig/Portfolio/src/components/Hero.astro	2026-11-03 15:11:04.000000000 +0000
++++ src/components/Hero.astro	2026-11-21 05:59:15.824583626 +0000
+@@ -107,10 +107,10 @@
+           {hero.intro}
+         </p>
+         <div data-hero-item class="mt-7 flex flex-wrap gap-3">
+-          <a href="#projects" class="btn btn-gold">Explore my work <span aria-hidden="true">↗</span></a>
++          <a href="#projects" data-magnetic class="btn btn-gold">Explore my work <span aria-hidden="true">↗</span></a>
+           {
+             hasResume ? (
+-              <a href={profile.links.resume} class="btn btn-ghost" download>
++              <a href={profile.links.resume} data-magnetic class="btn btn-ghost" download>
+                 Download resume <span aria-hidden="true">↓</span>
+               </a>
+             ) : (
+--- /tmp/orig/Portfolio/src/scripts/motion.ts	2026-11-19 17:06:26.000000000 +0000
++++ src/scripts/motion.ts	2026-11-21 05:59:15.825466307 +0000
+@@ -1,4 +1,5 @@
+-// Page motion: smooth scroll, cursor, hero intro and exit, scene reveals, card tilt.
++// Page motion: smooth scroll, cursor, hero intro / pointer depth / exit, scene reveals, card tilt,
++// magnetic buttons, scroll progress and the current-section nav highlight.
+ // Tokens and rules from design-system/logesh-v-portfolio/MASTER.md (Motion).
+ import { gsap } from 'gsap';
+ import { ScrollTrigger } from 'gsap/ScrollTrigger';
+@@ -30,6 +31,7 @@
+     const undoScroll = smoothScroll();
+     heroIntro();
+     sectionReveals();
++    scrollProgress();
+     const undoJourney = journeyScroll();
+     return () => {
+       undoScroll();
+@@ -37,6 +39,9 @@
+     };
+   });
+ 
++  // Highlighting the section you're in is not motion, so it runs for everyone.
++  navHighlight();
++
+   // Pinned hero exit only on wider screens; phones scroll normally.
+   mm.add('(prefers-reduced-motion: no-preference) and (min-width: 768px)', () => heroExit(fog));
+ 
+@@ -44,9 +49,13 @@
+   mm.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', () => {
+     const undoCursor = customCursor();
+     const undoTilt = cardTilt();
++    const undoDepth = heroDepth();
++    const undoMagnet = magneticButtons();
+     return () => {
+       undoCursor();
+       undoTilt();
++      undoDepth();
++      undoMagnet();
+     };
+   });
+ 
+@@ -81,7 +90,12 @@
+ 
+   // 2. Fog fades in, photo rises out of it.
+   tl.from(q('[data-fog]'), { autoAlpha: 0, duration: 1.6, ease: 'power2.out' }, 0.3);
+-  tl.from(q('[data-hero-photo]'), { autoAlpha: 0, y: 40, duration: 1.4 }, 0.45);
++  const photo = q('[data-hero-photo]');
++  tl.from(
++    photo,
++    { autoAlpha: 0, y: 40, scale: 1.06, filter: 'brightness(0.35) blur(10px)', duration: 1.6, clearProps: 'filter' },
++    0.45,
++  );
+ 
+   // 3. Headline letters rise, blurred to sharp.
+   if (title) {
+@@ -116,7 +130,23 @@
+     1.4,
+   );
+ 
+-  return () => tl.revert();
++  // Once everything has landed, the light and the figure breathe very slightly.
++  tl.add(() => idleBreath(q('[data-hero-photo]'), q('.spotlight-source, .spotlight-pool')), '>');
++
++  return () => {
++    idle?.kill();
++    idle = null;
++    tl.revert();
++  };
++}
++
++let idle: gsap.core.Timeline | null = null;
++
++function idleBreath(photo: Element[], lights: Element[]) {
++  idle?.kill();
++  idle = gsap.timeline({ repeat: -1, yoyo: true, defaults: { ease: 'sine.inOut', duration: 4.5 } });
++  idle.to(photo, { scale: 1.012 }, 0);
++  idle.to(lights, { opacity: 0.72 }, 0);
+ }
+ 
+ // The hero stays put (CSS sticky) while the next section slides up over it;
+@@ -144,6 +174,8 @@
+   });
+   tl.to(hero.querySelector('[data-hero-inner]'), { scale: 0.92, ease: 'none' }, 0);
+   tl.to(hero.querySelector('[data-hero-shade]'), { opacity: 0.85, ease: 'none' }, 0);
++  tl.to(hero.querySelector('.hero-photo'), { scale: 1.07, yPercent: -3, ease: 'none' }, 0);
++  tl.to(hero.querySelector('[data-hero-title]'), { yPercent: -6, ease: 'none' }, 0);
+ 
+   return () => {
+     tl.revert();
+@@ -152,12 +184,13 @@
+ }
+ 
+ // Sections enter like a scene: blurred, faded and lowered, then sharp, staggered.
++// Plain content reveals as blocks when the section arrives. Lists (data-stagger) and the
++// journey cards reveal one by one, each as it scrolls into view, so nothing animates off-screen.
+ function sectionReveals() {
+   for (const section of gsap.utils.toArray<HTMLElement>('.reveal')) {
+     const label = section.querySelector('h2');
+-    // Lists marked data-stagger reveal item by item; everything else reveals as one block.
+     const blocks = gsap.utils
+-      .toArray<HTMLElement>(section.querySelectorAll('[data-content] > *:not([data-stagger]), [data-stagger] > *'))
++      .toArray<HTMLElement>(section.querySelectorAll('[data-content] > *:not([data-stagger]):not([data-own-reveal])'))
+       .filter((el) => el !== label);
+ 
+     const tl = gsap.timeline({
+@@ -165,12 +198,164 @@
+       scrollTrigger: { trigger: section, start: 'top 80%', once: true },
+     });
+     if (label) tl.from(label, { autoAlpha: 0, x: -12, filter: 'blur(8px)' });
+-    tl.from(
+-      blocks,
+-      { autoAlpha: 0, y: 24, filter: 'blur(12px)', stagger: STAGGER, clearProps: 'transform,filter' },
+-      label ? '<0.1' : 0,
+-    );
++    if (blocks.length) {
++      tl.from(
++        blocks,
++        { autoAlpha: 0, y: 24, filter: 'blur(12px)', stagger: STAGGER, clearProps: 'transform,filter' },
++        label ? '<0.1' : 0,
++      );
++    }
++
++    const items = gsap.utils.toArray<HTMLElement>(section.querySelectorAll('[data-stagger] > *, .journey-milestone'));
++    if (items.length) {
++      gsap.set(items, { autoAlpha: 0, y: 36, filter: 'blur(8px)' });
++      ScrollTrigger.batch(items, {
++        start: 'top 90%',
++        once: true,
++        onEnter: (batch) =>
++          gsap.to(batch, {
++            autoAlpha: 1,
++            y: 0,
++            filter: 'blur(0px)',
++            duration: DUR.base,
++            ease: EASE,
++            stagger: STAGGER,
++            overwrite: true,
++            // Keep the transform (cards tilt with it); only the blur filter is dropped.
++            onComplete: () => gsap.set(batch, { clearProps: 'filter' }),
++          }),
++      });
++    }
++
++    // Skill chips pop in after their group has appeared.
++    for (const list of gsap.utils.toArray<HTMLElement>(section.querySelectorAll('[data-stagger] ul'))) {
++      gsap.from(list.children, {
++        autoAlpha: 0,
++        scale: 0.85,
++        y: 10,
++        duration: 0.6,
++        ease: 'back.out(1.6)',
++        stagger: 0.025,
++        delay: 0.25,
++        scrollTrigger: { trigger: list, start: 'top 90%', once: true },
++      });
++    }
++  }
++}
++
++// Thin gold line along the top edge that fills as the page scrolls.
++function scrollProgress() {
++  const bar = document.querySelector<HTMLElement>('.scroll-progress');
++  if (!bar) return;
++  gsap.to(bar, {
++    scaleX: 1,
++    ease: 'none',
++    scrollTrigger: { start: 0, end: 'max', scrub: 0.2 },
++  });
++}
++
++// Marks the nav link of the section currently in view. Not animation, so it ignores
++// reduced-motion settings.
++function navHighlight() {
++  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]'));
++  const byId = new Map<string, HTMLAnchorElement>();
++  for (const link of links) {
++    const id = link.getAttribute('href')?.replace('#', '');
++    if (id) byId.set(id, link);
++  }
++  const sections = [...byId.keys()]
++    .map((id) => document.getElementById(id))
++    .filter((el): el is HTMLElement => !!el);
++  if (!sections.length) return;
++
++  const set = (id: string | null) => {
++    for (const [key, link] of byId) {
++      const on = key === id;
++      link.classList.toggle('is-current', on);
++      if (on) link.setAttribute('aria-current', 'location');
++      else link.removeAttribute('aria-current');
++    }
++  };
++
++  // The band between 35% and 55% of the viewport height decides which section is "current".
++  const io = new IntersectionObserver(
++    (entries) => {
++      for (const e of entries) if (e.isIntersecting) set(e.target.id);
++    },
++    { rootMargin: '-35% 0px -55% 0px' },
++  );
++  sections.forEach((s) => io.observe(s));
++
++  // Back at the very top (hero) nothing is current.
++  window.addEventListener(
++    'scroll',
++    () => {
++      if (window.scrollY < window.innerHeight * 0.4) set(null);
++    },
++    { passive: true },
++  );
++}
++
++// Layers move by different amounts as the pointer moves: the figure a little, the light more,
++// the headline against them. Only fine pointers, only while the hero is still on screen.
++function heroDepth() {
++  const hero = document.querySelector<HTMLElement>('[data-hero]');
++  const img = hero?.querySelector<HTMLElement>('.hero-photo');
++  if (!hero || !img) return () => {};
++  const lights = hero.querySelectorAll<HTMLElement>('.spotlight, .spotlight-source');
++  const title = hero.querySelector<HTMLElement>('[data-hero-title]');
++
++  const opts = { duration: 0.9, ease: 'power3.out' };
++  const imgX = gsap.quickTo(img, 'x', opts);
++  const imgY = gsap.quickTo(img, 'y', opts);
++  const lightX = gsap.quickTo(lights, 'x', opts);
++  const lightY = gsap.quickTo(lights, 'y', opts);
++  const titleX = title ? gsap.quickTo(title, 'x', opts) : null;
++
++  const onMove = (e: PointerEvent) => {
++    if (e.pointerType !== 'mouse' || window.scrollY > window.innerHeight) return;
++    const nx = e.clientX / window.innerWidth - 0.5;
++    const ny = e.clientY / window.innerHeight - 0.5;
++    imgX(nx * -18);
++    imgY(ny * -10);
++    lightX(nx * 34);
++    lightY(ny * 18);
++    titleX?.(nx * 12);
++  };
++  window.addEventListener('pointermove', onMove, { passive: true });
++
++  return () => {
++    window.removeEventListener('pointermove', onMove);
++    gsap.set([img, lights, title].filter(Boolean) as gsap.TweenTarget[], { clearProps: 'x,y' });
++  };
++}
++
++// Buttons lean toward the pointer a little while it is over them, then spring back.
++function magneticButtons() {
++  const cleanups: (() => void)[] = [];
++  const PULL = 0.28;
++
++  for (const el of gsap.utils.toArray<HTMLElement>('[data-magnetic]')) {
++    const x = gsap.quickTo(el, 'x', { duration: 0.5, ease: 'power3.out' });
++    const y = gsap.quickTo(el, 'y', { duration: 0.5, ease: 'power3.out' });
++    const onMove = (e: PointerEvent) => {
++      const r = el.getBoundingClientRect();
++      x((e.clientX - (r.left + r.width / 2)) * PULL);
++      y((e.clientY - (r.top + r.height / 2)) * PULL);
++    };
++    const onLeave = () => {
++      x(0);
++      y(0);
++    };
++    el.addEventListener('pointermove', onMove);
++    el.addEventListener('pointerleave', onLeave);
++    cleanups.push(() => {
++      el.removeEventListener('pointermove', onMove);
++      el.removeEventListener('pointerleave', onLeave);
++      gsap.set(el, { clearProps: 'x,y' });
++    });
+   }
++  return () => cleanups.forEach((fn) => fn());
+ }
+ 
+ // Gold dot that follows the pointer exactly, and a ring that lags behind and grows over

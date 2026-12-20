@@ -1,6 +1,7 @@
 # build output
 dist/
 .astro/
+.vercel/
 
 # dependencies
 node_modules/
@@ -18,3 +19,6 @@ npm-debug.log*
 
 # resume source file: kept locally, not published or committed
 resume-source/
+
+# Original user uploads can contain private demo data.
+/.codex-attachments/

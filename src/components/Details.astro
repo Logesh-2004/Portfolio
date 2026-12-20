@@ -1,0 +1,46 @@
+---
+import {profile, about, projects, projectDialogId, journey, skillGroups, research} from '../data/site';
+import Icon from './Icon.astro';
+import AdaptiveRag from './AdaptiveRag.astro';
+import AcademicAnalytics from './AcademicAnalytics.astro';
+import ShoppingBenchmark from './ShoppingBenchmark.astro';
+import Nucleus from './Nucleus.astro';
+import TowTruck from './TowTruck.astro';
+import Envisio from './Envisio.astro';
+const caseStudies = new Map([
+  ['ai-shopping-benchmark', ShoppingBenchmark],
+  ['academic-performance-analytics', AcademicAnalytics],
+  ['adaptive-rag-command-center', AdaptiveRag],
+  ['secure-ehr-qr', Nucleus],
+  ['ros2-tow-truck-robot', TowTruck],
+  ['envisio-accessible-portal', Envisio],
+]);
+const items=[
+  {id:'bio', label:'About', title:profile.name, sub:profile.role, text:about, tags:[profile.location],url:profile.links.resume,action:'Download résumé'},
+  {id:'stack',label:'Expertise',title:'My toolkit',sub:'',text:[],tags:[]},
+  ...journey.flatMap(job=>'points' in job?[{id:'year-'+job.id,label:job.dates,title:job.role,sub:job.org,text:job.points,tags:[],url:job.link?.href,action:job.link?.label}]:[]),
+  ...projects.flatMap((p,i)=>caseStudies.has(p.slug)?[]:[{id:projectDialogId(p),label:'Project / 0'+(i+1),title:p.title,sub:'',text:[p.summary,p.result],tags:p.tags,url:p.caseStudy,action:'Read paper'}]),
+  {id:'paper',label:'Research',title:research.title,sub:research.venue,text:[research.host, research.dates,'Co-authors — '+research.coAuthors],tags:[],url:research.pdf,action:'Read full paper'}
+];
+---
+{projects.map((project,index)=>{
+  const CaseStudy=caseStudies.get(project.slug);
+  return CaseStudy && <CaseStudy index={index} />;
+})}
+{items.map(item=>
+  <dialog id={item.id} aria-labelledby={item.id+'-title'}>
+    <div class="dossier">
+      <div class="dossier-head">
+        <p class="micro">{item.label}</p>
+        <form method="dialog"><button aria-label="Close" autofocus><Icon name="plus"/></button></form>
+      </div>
+      <h2 id={item.id+'-title'}>{item.title}</h2>
+      {item.sub && <h3>{item.sub}</h3>}
+      {item.text.map(p=><p>{p}</p>)}
+      {item.id==='stack'&&skillGroups.map(g=><div><h3>{g.name}</h3><ul>{g.items.map(tag=><li>{tag}</li>)}</ul></div>)}
+      {item.tags.length>0&&<ul>{item.tags.map(tag=><li>{tag}</li>)}</ul>}
+      {'url' in item && item.url && <a class="link" href={item.url} download={item.id==='bio'}>{item.action}<Icon name={item.id==='bio'?'download':'arrow'}/></a>}
+      {item.id==='bio'&&<a href="#contact" class="link">Contact<Icon name="arrow"/></a>}
+    </div>
+  </dialog>
+)}

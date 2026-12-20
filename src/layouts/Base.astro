@@ -1,22 +1,14 @@
 ---
 import '../styles/global.css';
+import { nav, profile } from '../data/site';
 import Icon from '../components/Icon.astro';
-import { profile } from '../data/site';
 
 interface Props {
   title: string;
   description: string;
 }
-
 const { title, description } = Astro.props;
-
-const nav = [
-  { href: '#projects', label: 'Projects' },
-  { href: '#experience', label: 'Experience' },
-  { href: '#research', label: 'Research' },
-  { href: '#skills', label: 'Skills' },
-  { href: '#contact', label: 'Contact' },
-];
+const fonts = 'https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap';
 ---
 
 <!doctype html>
@@ -26,108 +18,61 @@ const nav = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#fcfcfd" />
+    <link rel="icon" href="/lv.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap"
-    />
-    <script is:inline>
-      // Set the theme before paint: saved choice first, then the system setting.
-      (() => {
-        let saved = null;
-        try {
-          saved = localStorage.getItem('theme');
-        } catch {}
-        const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-        document.documentElement.classList.toggle('dark', dark);
-        document.documentElement.classList.add('js');
-      })();
-    </script>
+    <link rel="stylesheet" href={fonts} />
+    <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
-  <body class="min-h-dvh">
-    <a
-      href="#main"
-      class="sr-only rounded bg-accent px-4 py-2 text-on-accent focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50"
-    >
-      Skip to content
-    </a>
-
-    <header
-      id="site-header"
-      class="sticky top-0 z-40 border-b border-transparent bg-background/70 backdrop-blur-md transition-colors duration-200 data-scrolled:border-border data-scrolled:bg-background/85"
-    >
-      <div class="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
-        <a href="#top" class="inline-flex min-h-11 items-center font-semibold tracking-tight">
+  <body>
+    <a href="#main" class="skip">Skip to content</a>
+    <header id="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="#top" aria-label={profile.name + ' home'}>
+          <img src="/lv.svg" width="43" height="36" alt="" />
           {profile.name}
         </a>
-        <nav aria-label="Sections" class="flex items-center gap-1">
-          <ul class="hidden items-center gap-1 md:flex">
-            {
-              nav.map((item) => (
-                <li>
-                  <a
-                    href={item.href}
-                    class="rounded px-3 py-2 text-sm text-muted-foreground transition-colors duration-200 hover:text-foreground"
-                  >
-                    {item.label}
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
-          <button
-            type="button"
-            id="theme-toggle"
-            class="inline-flex size-11 cursor-pointer items-center justify-center rounded text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-foreground"
-            aria-label="Switch to dark mode"
-          >
-            <Icon name="moon" class="size-5 dark:hidden" />
-            <Icon name="sun" class="hidden size-5 dark:block" />
-          </button>
+        <button id="menu-button" aria-label="Open menu" aria-controls="nav" aria-expanded="false" type="button" hidden>
+          <span></span><span></span>
+        </button>
+        <nav aria-label="Main navigation" id="nav">
+          {nav.map(({href,label}) => <a href={href} data-nav-link>{label}</a>)}
         </nav>
+        <a href="#contact" class="talk">Let’s talk <Icon name="arrow" /></a>
       </div>
+      <div class="scroll-progress" aria-hidden="true"></div>
     </header>
-
-    <main id="main" class="mx-auto max-w-5xl px-4 sm:px-6">
-      <slot />
-    </main>
-
+    <main id="main"><slot /></main>
     <script>
       import { initMotion } from '../scripts/motion';
-
-      const root = document.documentElement;
-      const toggle = document.getElementById('theme-toggle');
-
-      const syncLabel = () => {
-        const dark = root.classList.contains('dark');
-        toggle?.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+      const button = document.querySelector<HTMLButtonElement>('#menu-button')!;
+      const nav = document.getElementById('nav')!;
+      const header = document.getElementById('site-header')!;
+      const menuQuery = matchMedia('(max-width: 850px)');
+      const showMenu = (open: boolean) => {
+        header.classList.toggle('is-open', open);
+        button.setAttribute('aria-expanded', String(open));
+        button.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
       };
-      syncLabel();
-
-      toggle?.addEventListener('click', () => {
-        const dark = root.classList.toggle('dark');
-        try {
-          localStorage.setItem('theme', dark ? 'dark' : 'light');
-        } catch {}
-        syncLabel();
+      button.hidden = false;
+      button.addEventListener('click', () => showMenu(!header.classList.contains('is-open')));
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && header.classList.contains('is-open')) {
+          showMenu(false);
+          button.focus();
+        }
       });
-
-      // Header border shows once the page has scrolled.
-      const header = document.getElementById('site-header');
-      const onScroll = () => header?.toggleAttribute('data-scrolled', window.scrollY > 8);
-      onScroll();
-      window.addEventListener('scroll', onScroll, { passive: true });
-
+      document.addEventListener('click', (event) => {
+        if (!button.contains(event.target as Node)) showMenu(false);
+      });
+      header.addEventListener('focusout', (event) => {
+        if (!header.contains(event.relatedTarget as Node)) showMenu(false);
+      });
+      menuQuery.addEventListener('change', () => showMenu(false));
+      nav.addEventListener('click', () => showMenu(false));
       initMotion();
-
-      // Three.js is loaded after first paint so it never holds up the text.
-      const sceneEl = document.querySelector<HTMLElement>('[data-hero-scene]');
-      if (sceneEl) {
-        const load = () => import('../scripts/hero-scene').then((m) => m.mountHeroScene(sceneEl));
-        'requestIdleCallback' in window ? requestIdleCallback(load, { timeout: 1200 }) : setTimeout(load, 200);
-      }
     </script>
   </body>
 </html>

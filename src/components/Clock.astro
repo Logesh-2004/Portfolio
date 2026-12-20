@@ -1,0 +1,63 @@
+---
+import {journey} from '../data/site';
+import {railPath,railY} from '../data/dial';
+import Icon from './Icon.astro';
+import SceneFilm from './SceneFilm.astro';
+const events=[
+  {year:2020,label:'Mechatronics',title:'Diploma',x:218,job:4},
+  {year:2023,label:'AI & data science',title:'B.Tech',x:504,job:1},
+  {year:2024,label:'Forge',title:'Autonomous tow truck',x:766,job:3},
+  {year:2025,label:'Kumaraguru',title:'Academic analytics intern',x:1030,job:2},
+  {year:2026,label:'Buy Through Words',title:'AI shopping benchmark',x:1316,job:0}
+];
+---
+<div id="experience" class="passage">
+<section class="scene chrono" aria-labelledby="chronotitle">
+  <SceneFilm shot="journey"/>
+  <h2 id="chronotitle" class="margin-title">Work experience<br/>&amp; education</h2>
+  <svg viewBox="0 0 1600 900" class="dial" preserveAspectRatio="none" fill="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="blade" x1="0" y1="0" x2="0" y2="1">
+        <stop stop-color="#fff1cb"/><stop offset=".48" stop-color="#ffb274"/><stop offset="1" stop-color="#ff3820"/>
+      </linearGradient>
+      <radialGradient id="pivot" cx=".25" cy=".25" r=".75">
+        <stop stop-color="#fff6d3"/><stop offset=".6" stop-color="#d88539"/><stop offset="1" stop-color="#3a1711"/>
+      </radialGradient>
+    </defs>
+    <path d={railPath} stroke="#ffbb84" opacity=".7"/>
+    <path d={railPath} transform="translate(0 6)" stroke="#fe7040" opacity=".36"/>
+    <g stroke="#b77a58" opacity=".85" transform="translate(1050 -715)">
+      <circle r="930"/><circle r="918" opacity=".55"/>
+      {Array.from({length:71},(_,i)=><path transform={`rotate(${(i-35)*1.6})`} d={`M0 914V${i%5?904:888}`} stroke-width={i%5?1:3}/>)}
+    </g>
+    <g class="hub" transform="translate(1050 30)">
+      <g class="hands">
+        <g class="needle">
+          <path d="M-8 0 L-4 135 L0 330 L4 135 L8 0Z" fill="url(#blade)"/>
+          <path d="M0 0V330L4 135L8 0Z" fill="#8d260e" opacity=".53"/>
+          <path d="M0 0V330" stroke="#fff0bd" stroke-width="1.2"/>
+        </g>
+        <circle class="tip" cy="330" r="10" stroke="#ffe1bc" stroke-width="1.6"/>
+      </g>
+      <circle r="20" fill="#24120b" stroke="#ce8c64" stroke-width="1.5"/>
+      <circle r="15" fill="url(#pivot)"/>
+      <circle r="6" fill="#37140d" stroke="#ffdeac"/>
+    </g>
+  </svg>
+  <div class="events">
+    {events.map(({year,label,title,x,job},i)=>
+      <button data-open={'year-'+journey[job].id} data-timeline data-x={x} class:list={['event',{active:i===events.length-1}]}
+        aria-label={[year,title,label,journey[job].role].join(' — ')} style={`--x:${x/16}%;--y:${railY(x)/9}%;--ax:${(i%3)*50}%;--ay:${i<3?0:100}%;--order:${i}`}>
+        <span class="year">{year}</span>
+        <span class="moment">
+          <span class="memory"></span>
+          <span><strong>{title}</strong>{label}</span>
+          <Icon name="arrow"/>
+        </span>
+      </button>
+    )}
+  </div>
+  <p class="margin-note">2020 – 2026</p>
+  <p class="margin-note right">Select a year<br/>to explore</p>
+</section>
+</div>

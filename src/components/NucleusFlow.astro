@@ -1,0 +1,109 @@
+---
+const icons = {
+  file: 'M13 3H5v18h14V9z M13 3v6h6 M12 12v6 M9 15h6',
+  key: 'M14 15a6 6 0 1 0-5-5L3 16v5h5v-3h3z M16 8h.1',
+  lock: 'M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z M7 10V7a5 5 0 0 1 10 0v3 M12 14v3',
+  qr: 'M3 3h6v6H3z M15 3h6v6h-6z M3 15h6v6H3z M14 14h3v3h-3z M21 14v3 M14 21h2 M20 20h1v1',
+  approve: 'M12 2 3 6v5c0 5 4 9 9 11 5-2 9-6 9-11V6z M8 12l3 3 5-6',
+  clock: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M12 6v6l4 2',
+  scan: 'M3 8V4h5 M16 4h5v4 M21 16v4h-5 M8 20H3v-4 M2 12h20',
+  log: 'M9 5H5v16h14V5h-4 M9 3h6v4H9z M9 14l2 2 4-5',
+};
+const flows = [
+  {
+    id:'offline', label:'Research protocol', title:'What is NUCLEUS?',
+    intro:'NUCLEUS is the protocol we proposed for sharing an electronic health record offline. The patient chooses what to share. One or more QR codes carry the encrypted record and its expiry time to the clinician’s device.',
+    steps:[
+      ['file','Choose a record','The patient selects a file to share for a limited time.'],
+      ['key','Derive keys','The devices use X25519 and HKDF to derive session keys.'],
+      ['lock','Encrypt and sign','NUCLEUS uses AES-GCM or ChaCha20-Poly1305, then signs the ciphertext with Ed25519.'],
+      ['qr','Encode the QR','The app packs the ciphertext, signature and expiry into QR segments.'],
+      ['approve','Verify and open','The clinician’s device checks the signature and expiry before decryption.'],
+    ],
+  },
+  {
+    id:'connected', label:'Flutter apps', title:'How the apps share a record',
+    intro:'The two Android apps use a consent-based QR session called CQEP. The QR code carries a signed token. The clinician’s app checks the session over the network before retrieving the selected file from Firestore.',
+    steps:[
+      ['file','Pick a file','The patient selects one stored report or an emergency card.'],
+      ['approve','Confirm consent','The patient approves sharing with a biometric check.'],
+      ['clock','Start the timer','The QR code lasts 60 seconds. The patient can revoke it early.'],
+      ['scan','Scan and check','The clinician scans the token. The app checks its integrity, expiry and session status.'],
+      ['log','Log and close','After fetching the data, the app logs the access and revokes the session.'],
+    ],
+  },
+] as const;
+---
+<section class="flow" data-nucleus-flow aria-label="Health record sharing workflow">
+  <div class="switch" role="group" aria-label="Choose sharing workflow">
+    {flows.map((flow,i)=>
+      <button type="button" aria-controls={'flow-'+flow.id} aria-pressed={i===0?'true':'false'}>{flow.label}</button>
+    )}
+  </div>
+  {flows.map((flow,i)=>
+    <div id={'flow-'+flow.id} hidden={i!==0}>
+      <h3>{flow.title}</h3>
+      <p class="summary">{flow.intro}</p>
+      <div class="path" role="list" aria-label={flow.label+' steps'}>
+        {flow.steps.map(([icon,label,detail])=>
+          <div class="step" role="listitem">
+            <div class="symbol">
+              <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65">
+                <path d={icons[icon]}/>
+              </svg>
+            </div>
+            <div class="step-copy"><strong>{label}</strong><span>{detail}</span></div>
+          </div>
+        )}
+      </div>
+    </div>
+  )}
+</section>
+
+<script>
+  const flow = document.querySelector('[data-nucleus-flow]');
+  if (flow) {
+    const buttons = flow.querySelectorAll('button');
+    buttons.forEach(button => button.addEventListener('click', () => {
+      buttons.forEach(choice => {
+        const selected = choice === button;
+        choice.setAttribute('aria-pressed', String(selected));
+        const diagram = document.getElementById(choice.getAttribute('aria-controls')!);
+        if (diagram) diagram.hidden = !selected;
+      });
+    }));
+  }
+</script>
+
+<style>
+  .flow {position:relative;grid-column:1/-1;border-bottom:1px solid var(--rule);padding-bottom:clamp(1.8rem,3vw,3rem)}
+  .flow h3 {font-size:clamp(1.6rem,2.2vw,2.6rem);margin:0 0 .8rem}
+  .switch {float:right;display:flex;gap:.2rem;margin-left:1rem;padding:.22rem;background:#1c1c1e;border:1px solid #3c3b3d;border-radius:.65rem}
+  .switch button {min-height:44px;padding:0 .92rem;border-radius:.43rem;color:#c4bfc0;font-size:.86rem;font-weight:700;touch-action:manipulation}
+  .switch button[aria-pressed=true] {background:#3c3839;color:white;box-shadow:0 1px 4px #08080855}
+  .switch button[aria-pressed=true]::before {content:"";display:inline-block;width:.45rem;height:.45rem;background:var(--accent);border-radius:50%;margin-right:.48rem;vertical-align:.11em}
+  .switch button:hover {color:white}
+  .switch button:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+  .flow .summary {max-width:88ch}
+  .path {clear:both;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.6vw;padding-top:1.7rem}
+  .step {position:relative;--size:3.2rem}
+  .symbol {display:grid;place-items:center;width:var(--size);height:var(--size);border-radius:50%;border:1px solid #83413d;color:#ff756c;background:#261918}
+  .step:not(:last-child)::before,.step:not(:last-child)::after {content:"";position:absolute;top:calc(var(--size)/2)}
+  .step:not(:last-child)::before {height:1px;left:calc(var(--size) + .7rem);right:calc(.8rem - 1.6vw);background:linear-gradient(90deg,#654342,#b85b53)}
+  .step:not(:last-child)::after {width:.48rem;height:.48rem;right:calc(.8rem - 1.6vw);border-top:1.5px solid #f47871;border-right:1.5px solid #f47871;transform:translateY(-45%) rotate(45deg)}
+  .step-copy {margin-top:.88rem}
+  .step-copy strong,.step-copy span {display:block}
+  .step-copy strong {line-height:1.3;font-size:clamp(1rem,1.12vw,1.25rem)}
+  .step-copy span {margin-top:.44rem;line-height:1.6;color:#c4c0c0;font-size:clamp(.9rem,1vw,1.06rem);overflow-wrap:anywhere}
+  @media(max-width:950px){
+    .switch {float:none;margin:0 0 1.3rem;width:max-content;max-width:100%}
+    .switch button {padding:0 .7rem;font-size:.8rem}
+    .path {grid-template-columns:1fr;gap:1.65rem;padding-top:1.4rem}
+    .step {display:grid;grid-template-columns:auto 1fr;gap:1rem;--size:2.75rem}
+    .step-copy {margin-top:0}
+    .step-copy span {margin-top:.25rem;font-size:.98rem}
+    .step:not(:last-child)::before {left:calc(var(--size)/2);top:calc(var(--size) + .32rem);bottom:-1.1rem;width:1px;height:auto;background:#b85b53}
+    .step:not(:last-child)::after {left:calc(var(--size)/2);top:auto;bottom:-1.1rem;transform:translateX(-45%) rotate(135deg)}
+  }
+</style>

@@ -1,0 +1,13 @@
+---
+interface Props {
+  shot: 'universe'|'journey'|'gallery'|'upcoming'|'research'|'portrait'|'car';
+}
+const {shot}=Astro.props;
+const portrait=shot==='portrait';
+const path=portrait?'/film/portrait':'/film/scenes/'+shot;
+---
+<div class:list={['footage',portrait?'closeup':shot==='car'?'car-film':'plate']} data-film={path} aria-hidden="true">
+  <img src={path+'.webp'} alt="" loading="lazy" decoding="async"/>
+  <video muted playsinline loop preload="none" disablepictureinpicture tabindex="-1" hidden={portrait}></video>
+  {portrait&&<canvas width="648" height="900"/>}
+</div>

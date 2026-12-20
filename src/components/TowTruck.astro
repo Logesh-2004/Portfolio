@@ -1,0 +1,43 @@
+---
+import { projects } from '../data/site';
+import ProjectCase from './ProjectCase.astro';
+
+interface Props { index: number }
+const { index } = Astro.props;
+const project = projects[index];
+const shots = [
+  { id: 'fabrication', label: 'Workshop build', time: 0 },
+  { id: 'navigation', label: 'Indoor navigation', time: 10.1 },
+  { id: 'outdoors', label: 'Outdoor test', time: 40 },
+  { id: 'prototypes', label: 'Both prototypes', photo: 'prototypes.jpg',
+    alt: 'The compact rover and radio controller beside the larger tow truck with its front steering linkage exposed.' },
+  { id: 'team', label: 'Team Retrosora', photo: 'team.jpg',
+    alt: 'Team Retrosora standing behind the two robots at the project presentation.' },
+];
+---
+<ProjectCase index={index} prefix="tow" folder="tow-truck" shots={shots} links={[]}
+  video={{file:'workshop.mp4', poster:'prototypes.jpg', duration:'1:05', label:'tow truck build and navigation tests'}}>
+  <p slot="credit" class="credit">Team Retrosora <span>·</span> Workshop and field tests</p>
+  <article>
+    <h3>From a small rover to a tow truck</h3>
+    <p>{project.summary}</p>
+    <h3>Keeping the robot on course</h3>
+    <p>The round sensor on top of the rover is a LiDAR scanner. It measures distances to nearby surfaces. We used those readings in ROS 2 for navigation and a PID controller to correct the robot’s motion.</p>
+    <p>The controller compares the intended motion with the measured motion. It adjusts the drive based on the current error, how long the error has persisted and how quickly it’s changing.</p>
+    <h3>What the tests show</h3>
+    <p>At 0:10, the rover turns on a smooth indoor floor. At 0:40, the same navigation setup runs on uneven ground. The last part of the film shows the team fitting wheels and assembling the larger frame. The close-up photo puts both prototypes side by side for scale.</p>
+  </article>
+  <aside>
+    <h3>My role</h3>
+    <p>As a Graduate Innovation Engineer Trainee at Forge, I worked on LiDAR navigation and closed-loop control. I also designed and tested three or more prototypes using Fusion 360 and 3D printing.</p>
+    <h3>Tech stack</h3>
+    <ul>{project.tags.map(tag=><li>{tag}</li>)}</ul>
+    <h3>Results</h3>
+    <p>{project.result}</p>
+  </aside>
+</ProjectCase>
+
+<style>
+  .credit {font-size:clamp(.82rem,1.1vw,1rem);color:var(--sub);font-weight:600}
+  .credit span {margin:0 .3em;color:var(--accent)}
+</style>

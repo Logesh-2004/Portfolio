@@ -1,0 +1,77 @@
+---
+import { projects, research } from '../data/site';
+import ProjectCase from './ProjectCase.astro';
+import NucleusFlow from './NucleusFlow.astro';
+
+interface Props { index: number }
+const { index } = Astro.props;
+const project = projects[index];
+const repo = 'https://github.com/Logesh-2004/secure-ehr-sharing-system';
+const screens = [
+  {id:'login', label:'Patient sign-in', width:540, alt:'Patient app sign-in with email and password and a note about biometric approval.'},
+  {id:'home', label:'Patient home', width:454, alt:'The patient home screen with profile and dashboard shortcuts. Personal identifiers are hidden.'},
+  {id:'records', label:'Record vault', width:684, alt:'A patient can choose a lab report, upload a PDF or image, or select a stored record.'},
+  {id:'session', label:'Timed QR code', width:634, alt:'The session screen with a sample QR code, 53 seconds remaining and a Revoke button.'},
+  {id:'scanner', label:'Clinician scanner', width:576, alt:'The clinician app aligns the QR code within its camera guide, with retry, camera switch and torch controls.'},
+];
+const links = [
+  {label:'Patient APK', href:'/projects/nucleus/nucleus-patient.apk', download:true},
+  {label:'Clinician APK', href:'/projects/nucleus/nucleus-clinician.apk', download:true},
+  {label:'Research paper', href:research.pdf},
+  {label:'GitHub', href:repo, github:true},
+];
+---
+<ProjectCase index={index} prefix="nucleus" folder="nucleus" portrait moreLabel="Protocol flow" shots={screens} links={links}>
+  <p class="demo-note" slot="download-note">
+    <strong>Android prototypes.</strong> Use test accounts and fictional records only. The screenshots show sample QR codes.
+  </p>
+  <NucleusFlow slot="overview" />
+  <article>
+    <h3>Why I built two apps</h3>
+    <p>{project.summary}</p>
+    <h3>Patient app · Grant access</h3>
+    <p>I built the record vault, file picker and biometric confirmation flow. The prototype accepts PDFs and images up to 750 KB. After choosing a record, the patient confirms with biometrics to start a one-minute countdown. They can revoke the code early and review access history later.</p>
+    <p>For emergencies, the patient can prepare a separate card with their blood group, allergies and an emergency contact. This gives the clinician a smaller set of details to review. I also integrated Health Connect for steps and heart rate.</p>
+    <h3>Clinician app · Verify the request</h3>
+    <p>I built a camera scanner that unlocks after biometric verification. When it detects a code, it pauses the camera and checks the token against the session in Firestore. The interface distinguishes an expired or revoked code from a network error, so the clinician knows when to retry or ask for a new code.</p>
+    <p>A valid record session opens the patient profile and selected file. An emergency session opens just the emergency card. The app logs who accessed the session and when, then revokes it to prevent reuse.</p>
+    <h3>Try the exchange</h3>
+    <p>Install one app on each of two Android phones with internet access and biometrics set up. In the Patient app, select a sample report under <b>Upload &amp; QR</b> and confirm the request. Scan the new code with the Clinician app, then check the patient’s <b>Logs</b> tab for the visit.</p>
+    <h3>Why the two designs differ</h3>
+    <p>With the offline design, both phones can exchange a small record without a server. The trade-off is that a disconnected phone cannot check a new revocation in real time. In the Flutter prototype, the QR carries a session token. The clinician needs a connection to check revocation and retrieve the selected record.</p>
+  </article>
+  <aside>
+    <h3>My role</h3>
+    <p>I developed <b>both Flutter apps</b>, from the patient’s consent screen to the clinician’s scanner and the shared Firebase session logic. I also co-authored the NUCLEUS paper and presented it at <b>IconDeepCom 2026</b>.</p>
+    <h3>App stack</h3>
+    <ul>{project.tags.map(tag=><li>{tag}</li>)}</ul>
+    <h3>Research results</h3>
+    <p>{project.result}</p>
+    <table>
+      <caption>QR scan success in the paper’s four tests</caption>
+      <thead>
+        <tr><th scope="col">QR segments</th><th scope="col">Generate</th><th scope="col">Verify &amp; decrypt</th><th scope="col">Scan success</th></tr>
+      </thead>
+      <tbody>
+        {[[1,42,480,99.6],[1,58,520,99.2],[2,73,560,98.4],[3,91,615,97.1]].map(([segments,ms,verify,rate])=>
+          <tr><td>{segments}</td><td>{ms} ms</td><td>{verify} ms</td><td>{rate}%</td></tr>
+        )}
+      </tbody>
+    </table>
+    <a class="citation" href={research.pdf+'#page=2'} target="_blank" rel="noopener noreferrer">View Table 3 in the paper ↗</a>
+    <h3>What the tests cover</h3>
+    <p>These measurements describe the research prototype. Larger files need more QR segments, which makes a complete scan harder. The paper recommends sharing large medical images through a link.</p>
+  </aside>
+</ProjectCase>
+
+<style>
+  .demo-note {margin:.8rem 0 1.45rem;color:var(--sub);font-size:.9rem;line-height:1.5}
+  table {border-collapse:collapse;width:100%;margin:1rem 0 .8rem;font-size:clamp(.78rem,1vw,.95rem);font-variant-numeric:tabular-nums}
+  caption {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  th,td {padding:.7rem .25rem;border-bottom:1px solid var(--rule);text-align:right}
+  th {color:var(--sub);font-weight:600}
+  th:first-child,td:first-child {text-align:left}
+  td:last-child {color:var(--paper);font-weight:700}
+  .citation {display:inline-flex;align-items:center;min-height:44px;color:#ff827b;font-size:.94rem;font-weight:650}
+  .citation:hover,.citation:focus-visible {text-decoration:underline;text-underline-offset:.3em}
+</style>

@@ -1,0 +1,45 @@
+---
+import { projects } from '../data/site';
+import ProjectCase from './ProjectCase.astro';
+
+interface Props { index: number }
+const { index } = Astro.props;
+const project = projects[index];
+const chapters = [
+  { id: 'intro', label: 'Learning dashboard', time: 0 },
+  { id: 'camera', label: 'Object detection', time: 8 },
+  { id: 'workspace', label: 'Tasks & search', time: 12 },
+  { id: 'mood', label: 'Daily check-in', time: 21 },
+  { id: 'break', label: 'A change of pace', time: 27 },
+];
+---
+<ProjectCase index={index} prefix="envisio" folder="envisio" shots={chapters}
+  video={{ file:'wiseaithon.mp4', duration:'0:37', label:'ENVISIO learning portal at Wiseaithon 2024' }}
+  links={[
+    {label:'GitHub', href:'https://github.com/Logesh-2004/ENVISIO', github:true},
+    {label:'Download demo', href:'/projects/envisio/wiseaithon.mp4', download:true},
+  ]}>
+  <article>
+    <h3>Giving students a choice</h3>
+    <p>{project.summary}</p>
+    <h3>One dashboard, three learning paths</h3>
+    <p>In ENVISIO, students choose ADHD, Dyslexia or VP. The layout stays familiar across all three tabs. Each brings daily tasks, assessments, achievements and quizzes together, with a place to preview an image and ask a question.</p>
+    <p>I used TensorFlow.js to run COCO-SSD on webcam frames. A canvas draws boxes over objects the model detects. The search experiment sends the typed question separately, without the image or camera feed.</p>
+    <h3>How the daily check-in works</h3>
+    <p>At 0:21 the recording switches to ENVISIA, my second prototype. Students choose how they feel. <b>Happy</b> displays a ten-credit reward, <b>Bored</b> opens a short video and <b>Frustrated</b> offers to slow down. Students can close each response and return to the task.</p>
+    <p class="hint">The break shows a cropped, sped-up clip from <a href="https://peach.blender.org/about/" target="_blank" rel="noopener noreferrer">Big Buck Bunny</a>, © 2008 Blender Foundation, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>.</p>
+  </article>
+  <aside>
+    <h3>My role</h3>
+    <p>I designed the dashboard, built the React interactions and explored two ways to use the camera. The check-in gives students direct control over the response, independent of the facial expression experiment.</p>
+    <h3>Tech stack</h3>
+    <ul>{project.tags.map(tag=><li>{tag}</li>)}</ul>
+    <h3>Wiseaithon 2024</h3>
+    <p>{project.result}</p>
+    <p class="hint">The demo uses the original event recording. The archived code includes the search interface and expression detection experiment. The API configuration and model weights are unavailable.</p>
+  </aside>
+</ProjectCase>
+<style>
+  .hint a {text-decoration:underline;text-underline-offset:.2em}
+  .hint a:hover {color:var(--paper)}
+</style>

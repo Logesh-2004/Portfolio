@@ -1,0 +1,45 @@
+---
+import Icon from './Icon.astro';
+import ProjectCase from './ProjectCase.astro';
+import { projects } from '../data/site';
+
+interface Props { index: number }
+const { index } = Astro.props;
+const project = projects[index];
+const repo = 'https://github.com/Logesh-2004/academic-intelligence-platform/tree/v3';
+const chapters = [
+  { id: 'intro', label: 'Platform intro', time: 0 },
+  { id: 'overview', label: 'Student overview', time: 4.4 },
+  { id: 'trend', label: 'Semester trend', time: 7.2 },
+  { id: 'subjects', label: 'Subject risk', time: 10.8 },
+  { id: 'feedback', label: 'Feedback & career', time: 13.4 },
+];
+const stages = ['Import','Clean','Compare','Flag','Review'];
+---
+<ProjectCase index={index} prefix="academic" shots={chapters} moreLabel="Internship details"
+  video={{file:'walkthrough.mp4', duration:'0:20', label:'student dashboard walkthrough'}}
+  links={[{label:'GitHub', href:repo, github:true}]}>
+  <article>
+    <h3>What faculty needed</h3>
+    <p>{project.summary}</p>
+    <h3>From marks to follow-up</h3>
+    <p>I used Pandas to clean Excel records and group marks by student, subject and semester. The dashboard compares coursework with exam results, then highlights low marks and large gaps so a mentor can see where to start a conversation.</p>
+    <ol aria-label="Academic review process">
+      {stages.map((stage,i) => <li>{i>0 && <Icon name="right" />}{stage}</li>)}
+    </ol>
+    <h3>What the walkthrough shows</h3>
+    <p>{project.result}</p>
+    <h3>Five views of the same results</h3>
+    <p>Students can track their progress. Faculty can check failure rates in the subjects they teach, while mentors can prioritise individual follow-ups. Department heads get a subject heatmap, and the principal can compare departments or explore projections for an incoming class.</p>
+  </article>
+  <aside>
+    <h3>My role</h3>
+    <p>I built the Python reporting pipeline and wrote the rules that flag groups of students for faculty review.</p>
+    <h3>Tech stack</h3>
+    <ul>{project.tags.map(tag=><li>{tag}</li>)}</ul>
+    <h3>Reporting impact</h3>
+    <p>The internship pipeline processed <b>500+ student records</b> across <b>10+ departments</b>. Automating the reports reduced manual reporting effort by about <b>70%</b>.</p>
+    <h3>How predictions work</h3>
+    <p>Random Forest models estimate subject pass probabilities and project marks for new admissions. A local language model through Ollama can turn the summary into study suggestions for review.</p>
+  </aside>
+</ProjectCase>
